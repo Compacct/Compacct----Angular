@@ -11,12 +11,13 @@ import { CompacctGlobalApiService } from "../../../../shared/compacct.services/c
 import { DateTimeConvertService } from "../../../../shared/compacct.global/dateTime.service"
 import * as XLSX from 'xlsx';
 import { ExportExcelService } from '../../../../shared/compacct.services/export-excel.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-hearing-stock-report-new',
   templateUrl: './hearing-stock-report-new.component.html',
   styleUrls: ['./hearing-stock-report-new.component.css'],
-  providers: [MessageService],
+  providers: [MessageService,DatePipe],
   encapsulation: ViewEncapsulation.None
 })
 export class HearingStockReportNewComponent implements OnInit {
@@ -62,7 +63,8 @@ export class HearingStockReportNewComponent implements OnInit {
     public $CompacctAPI: CompacctCommonApi,
     private compacctToast: MessageService,
     private _CommonUserActivity : CommonUserActivityService,
-    private excelservice: ExportExcelService
+    private excelservice: ExportExcelService,
+    private datePipe: DatePipe
   ) { }
 
   ngOnInit() {
@@ -71,6 +73,7 @@ export class HearingStockReportNewComponent implements OnInit {
       Link: " Material Management -> Report -> Stock Report"
     });
      this.items = ["STOCK REPORT", "STOCK REGISTER"];
+     this.AsOnDate = this.datePipe.transform(new Date(), 'yyyy-MM-dd');
      this.GetCostCenter();
      this.GetProductCategory();
      this.GetCostCenterName();
@@ -80,6 +83,7 @@ export class HearingStockReportNewComponent implements OnInit {
   TabClick(e){
      this.tabIndexToView = e.index;
      this.items = ["STOCK REPORT", "STOCK REGISTER"];
+     this.StockRegSpinner = false;
   }
   GetCostCenter() {
     this.$CompacctAPI.getCostCenter().subscribe((res: any) => { 
@@ -313,6 +317,8 @@ export class HearingStockReportNewComponent implements OnInit {
     if(valid){
       this.StockRegisterFormSubmit = false;
       this.StockRegSpinner = true;
+      const costcenter = this.CostCenterNameStockRegList.filter((el:any)=> Number(el.Cost_Cen_ID) === Number(this.ObjStockRegister.Cost_Cen_ID))[0].Cost_Cen_Name;
+      const stockpoint = this.GodownregList.filter((el:any)=> Number(el.godown_id) === Number(this.ObjStockRegister.Godown_ID))[0].godown_name;
       const tempobj = {
         start_date : start,
         end_date : end,
@@ -329,7 +335,13 @@ export class HearingStockReportNewComponent implements OnInit {
          if(data.length) {
           this.getStockRegisterList = data;
           this.StockRegSpinner = false;
-          this.excelservice.ExportToExcelSaleRegister(this.getStockRegisterList);
+          const fobj = {
+            start_date : start,
+            end_date : end,
+            CostCenter : costcenter,
+            StockPoint : stockpoint
+          }
+          this.excelservice.ExportToExcelSaleRegister(this.getStockRegisterList,fobj);
          }
          else {
           this.StockRegSpinner = false;
@@ -346,91 +358,91 @@ export class HearingStockReportNewComponent implements OnInit {
     }
     
   }
-  ExportToExcelData(valid){
-    const data = [
-      {
-        "Company": "WIDEX",
-        "PRODUCT/COMPANY/SINo-.": "MOMENT MRR2D-440-DEMO",
-        "MRP": "Demo",
-        "Serial No.": "123",
-        "Opening Stock": "0",
-        "Rcd from H.O/BRANCHES": "",
-        "MRN of Patient": "",
-        "Direct Purchase from company": "1",
-        "Sold to patient": "1",
-        "Returned to Company": "",
-        "Tfd to Ho/Other Centers": "",
-        "CLOSING BALANCE": "0",
-        "Trial Out": "",
-        "Trial In": "",
-        "Trial Out/ Loaner": "",
-        "PHYSICAL BALANCE": "0",
-        "Sale Comment": "",
-        "Demo / Standby Comment": ""
-      },
-      {
-        "Company": "WIDEX",
-        "PRODUCT/COMPANY/SINo-.": "MOMENT MRR2D-440-DEMO",
-        "MRP": "Demo",
-        "Serial No.": "123",
-        "Opening Stock": "0",
-        "Rcd from H.O/BRANCHES": "",
-        "MRN of Patient": "",
-        "Direct Purchase from company": "1",
-        "Sold to patient": "1",
-        "Returned to Company": "",
-        "Tfd to Ho/Other Centers": "",
-        "CLOSING BALANCE": "0",
-        "Trial Out": "",
-        "Trial In": "",
-        "Trial Out/ Loaner": "",
-        "PHYSICAL BALANCE": "0",
-        "Sale Comment": "",
-        "Demo / Standby Comment": ""
-      },
-      {
-        "Company": "GN RESOUND",
-        "PRODUCT/COMPANY/SINo-.": "EN588-DW DEMO",
-        "MRP": "Demo",
-        "Serial No.": "456",
-        "Opening Stock": "0",
-        "Rcd from H.O/BRANCHES": "",
-        "MRN of Patient": "",
-        "Direct Purchase from company": "1",
-        "Sold to patient": "1",
-        "Returned to Company": "",
-        "Tfd to Ho/Other Centers": "",
-        "CLOSING BALANCE": "0",
-        "Trial Out": "",
-        "Trial In": "",
-        "Trial Out/ Loaner": "",
-        "PHYSICAL BALANCE": "0",
-        "Sale Comment": "",
-        "Demo / Standby Comment": ""
-      },
-      {
-        "Company": "GN RESOUND",
-        "PRODUCT/COMPANY/SINo-.": "EN588-DW DEMO",
-        "MRP": "Demo",
-        "Serial No.": "456",
-        "Opening Stock": "0",
-        "Rcd from H.O/BRANCHES": "",
-        "MRN of Patient": "",
-        "Direct Purchase from company": "1",
-        "Sold to patient": "1",
-        "Returned to Company": "",
-        "Tfd to Ho/Other Centers": "",
-        "CLOSING BALANCE": "0",
-        "Trial Out": "",
-        "Trial In": "",
-        "Trial Out/ Loaner": "",
-        "PHYSICAL BALANCE": "0",
-        "Sale Comment": "",
-        "Demo / Standby Comment": ""
-      }
-    ]
-    this.excelservice.ExportToExcelSaleRegister(data);
-  }
+  // ExportToExcelData(valid){
+  //   const data = [
+  //     {
+  //       "Company": "WIDEX",
+  //       "PRODUCT/COMPANY/SINo-.": "MOMENT MRR2D-440-DEMO",
+  //       "MRP": "Demo",
+  //       "Serial No.": "123",
+  //       "Opening Stock": "0",
+  //       "Rcd from H.O/BRANCHES": "",
+  //       "MRN of Patient": "",
+  //       "Direct Purchase from company": "1",
+  //       "Sold to patient": "1",
+  //       "Returned to Company": "",
+  //       "Tfd to Ho/Other Centers": "",
+  //       "CLOSING BALANCE": "0",
+  //       "Trial Out": "",
+  //       "Trial In": "",
+  //       "Trial Out/ Loaner": "",
+  //       "PHYSICAL BALANCE": "0",
+  //       "Sale Comment": "",
+  //       "Demo / Standby Comment": ""
+  //     },
+  //     {
+  //       "Company": "WIDEX",
+  //       "PRODUCT/COMPANY/SINo-.": "MOMENT MRR2D-440-DEMO",
+  //       "MRP": "Demo",
+  //       "Serial No.": "123",
+  //       "Opening Stock": "0",
+  //       "Rcd from H.O/BRANCHES": "",
+  //       "MRN of Patient": "",
+  //       "Direct Purchase from company": "1",
+  //       "Sold to patient": "1",
+  //       "Returned to Company": "",
+  //       "Tfd to Ho/Other Centers": "",
+  //       "CLOSING BALANCE": "0",
+  //       "Trial Out": "",
+  //       "Trial In": "",
+  //       "Trial Out/ Loaner": "",
+  //       "PHYSICAL BALANCE": "0",
+  //       "Sale Comment": "",
+  //       "Demo / Standby Comment": ""
+  //     },
+  //     {
+  //       "Company": "GN RESOUND",
+  //       "PRODUCT/COMPANY/SINo-.": "EN588-DW DEMO",
+  //       "MRP": "Demo",
+  //       "Serial No.": "456",
+  //       "Opening Stock": "0",
+  //       "Rcd from H.O/BRANCHES": "",
+  //       "MRN of Patient": "",
+  //       "Direct Purchase from company": "1",
+  //       "Sold to patient": "1",
+  //       "Returned to Company": "",
+  //       "Tfd to Ho/Other Centers": "",
+  //       "CLOSING BALANCE": "0",
+  //       "Trial Out": "",
+  //       "Trial In": "",
+  //       "Trial Out/ Loaner": "",
+  //       "PHYSICAL BALANCE": "0",
+  //       "Sale Comment": "",
+  //       "Demo / Standby Comment": ""
+  //     },
+  //     {
+  //       "Company": "GN RESOUND",
+  //       "PRODUCT/COMPANY/SINo-.": "EN588-DW DEMO",
+  //       "MRP": "Demo",
+  //       "Serial No.": "456",
+  //       "Opening Stock": "0",
+  //       "Rcd from H.O/BRANCHES": "",
+  //       "MRN of Patient": "",
+  //       "Direct Purchase from company": "1",
+  //       "Sold to patient": "1",
+  //       "Returned to Company": "",
+  //       "Tfd to Ho/Other Centers": "",
+  //       "CLOSING BALANCE": "0",
+  //       "Trial Out": "",
+  //       "Trial In": "",
+  //       "Trial Out/ Loaner": "",
+  //       "PHYSICAL BALANCE": "0",
+  //       "Sale Comment": "",
+  //       "Demo / Standby Comment": ""
+  //     }
+  //   ]
+  //   this.excelservice.ExportToExcelSaleRegister(data);
+  // }
 
   // async GetStockDetails(valid = true){
   //   const resulit = await this._CommonUserActivity.GetUserActivity('test','testDetalis','test','0011')

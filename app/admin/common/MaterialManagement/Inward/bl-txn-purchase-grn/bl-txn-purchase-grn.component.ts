@@ -9,6 +9,7 @@ import { CompacctHeader } from "../../../../shared/compacct.services/common.head
 import { CompacctGlobalApiService } from "../../../../shared/compacct.services/compacct.global.api.service";
 import { CommonUserActivityService } from "../../../../shared/compacct.services/common-user-activity.service";
 import { HttpParams } from "@angular/common/http";
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-bl-txn-purchase-grn',
@@ -59,6 +60,8 @@ export class BlTxnPurchaseGrnComponent implements OnInit {
   SearchFields:any = [];
   is_service:boolean = false;
   BackupProductList:any = [];
+  excelSpinner:boolean = false;
+  ProductWiseDataList:any = [];
 
   constructor(
     private Header: CompacctHeader,
@@ -522,8 +525,59 @@ export class BlTxnPurchaseGrnComponent implements OnInit {
     this.GetDistinct();
     this.seachSpinner = false;
     this.SearchGrnFormSubmitted = false;
+    this.getProductWiseDataforexcel();
   })
   }
+  getProductWiseDataforexcel() {
+    this.SearchGrnFormSubmitted = true;
+    this.excelSpinner = true;
+  const start = this.ObjBrowseSearch.from_date
+  ? this.DateService.dateConvert(new Date(this.ObjBrowseSearch.from_date))
+  : this.DateService.dateConvert(new Date());
+  const end = this.ObjBrowseSearch.to_date
+  ? this.DateService.dateConvert(new Date(this.ObjBrowseSearch.to_date))
+  : this.DateService.dateConvert(new Date());
+  const tempobj = {
+   start_date : start,
+   end_date : end,
+   Cost_Cen_ID : this.ObjBrowseSearch.Cost_Cen_ID ? this.ObjBrowseSearch.Cost_Cen_ID : 0,
+  }
+  const obj = {
+    "SP_String": "sp_Bl_Txn_Purchase_GRN",
+    "Report_Name_String": "Export_Bl_Txn_Purchase_GRN",
+    "Json_Param_String": JSON.stringify([tempobj])
+    }
+  this.GlobalAPI.getData(obj).subscribe((data:any)=>{
+    this.ProductWiseDataList = data.length ? data : [];
+    this.excelSpinner = false;
+    this.SearchGrnFormSubmitted = false;
+  })
+  }
+  exportoexcelbrowse(Arr,fileName): void {
+  let temp:any = [];
+     Arr.forEach((element:any) => {
+       const obj = {
+        'Doc No' : element.Doc_No,
+        'Doc Date' : this.DateService.dateConvert(new Date(element.Doc_Date)),
+        'Sub Ledger Name' : element.Sub_Ledger_Name,
+        'Product Details' : element.Product_name,
+        'HSN' : element.HSN,
+        'Quantity' : element.Qty,
+        'Serial No' : element.Serial_No,
+        'Batch No' : element.Batch_No,
+        'MRP' : element.MRP,
+        'Cost Cen Name' : element.Cost_Cen_Name,
+        'CN No' : element.CN_No,
+        'CN Date' : this.DateService.dateConvert(new Date(element.CN_Date)),
+        'Inward Type' : element.Txn_Type,
+        'Bill No' : element.Bill_No,
+       }
+       temp.push(obj)
+     });
+  const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(temp);
+  const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
+  XLSX.writeFile(workbook, fileName+'.xlsx');
+}
   // DISTINCT & FILTER
   GetDistinct() {
     let DSubLedger:any = [];

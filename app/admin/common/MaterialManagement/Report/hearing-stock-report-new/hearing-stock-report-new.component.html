@@ -93,8 +93,8 @@
                                         </div>
                                         <input type="date"
                                             name="docdate"
-                                            [ngModel]="AsOnDate | date:'yyyy-MM-dd'"
-                                            #docdate
+                                            [(ngModel)]="AsOnDate"
+                                            #docdate="ngModel"
                                             [ngClass]="{'clearance': StockReportFormSubmit && docdate.errors?.required}"
                                             class="form-control"
                                             required>

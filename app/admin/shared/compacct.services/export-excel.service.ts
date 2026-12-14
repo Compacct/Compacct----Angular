@@ -4365,11 +4365,47 @@ header.forEach((col, colIndex) => {
   fs.saveAs(blob, 'Testing_Details.xlsx');
   });
  }
- ExportToExcelSaleRegister(excelData: any[]) {
+ ExportToExcelSaleRegister(excelData: any[], fobj: any) {
   const workbook = new Workbook();
   const worksheet = workbook.addWorksheet('Stock_Register');
 
   const dataWithoutFirstRow = excelData;
+  
+    // Row 1 - Date Range
+  worksheet.mergeCells('A1:W1');
+  const row1Cell = worksheet.getCell('A1');
+  row1Cell.value = `Period: ${fobj.start_date} - ${fobj.end_date}`;
+  row1Cell.font = { bold: true, size: 12 };
+  row1Cell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  // Row 2 - Cost Center
+  worksheet.mergeCells('A2:W2');
+  const row2Cell = worksheet.getCell('A2');
+  row2Cell.value = `Cost Center: ${fobj.CostCenter}`;
+  row2Cell.font = { bold: true, size: 12 };
+  row2Cell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  // Row 3 - Stock Point
+  worksheet.mergeCells('A3:W3');
+  const row3Cell = worksheet.getCell('A3');
+  row3Cell.value = `Stock Point: ${fobj.StockPoint}`;
+  row3Cell.font = { bold: true, size: 12 };
+  row3Cell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  [row1Cell, row2Cell, row3Cell].forEach(cell => {
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF99FF99' }
+    };
+
+    cell.border = {
+      top: { style: 'thin' },
+      left: { style: 'thin' },
+      bottom: { style: 'thin' },
+      right: { style: 'thin' }
+    };
+  });
 
   const grouped: { [key: string]: any[] } = dataWithoutFirstRow.reduce((acc, row) => {
     const company = row['Company_Name'];
@@ -4383,7 +4419,7 @@ header.forEach((col, colIndex) => {
   const headers = headers1.map(h => h.replace(/_/g, ' '));
 
   // HEADER TOP ROW: define merged titles
-  const headerTopRow = worksheet.getRow(1);
+  const headerTopRow = worksheet.getRow(5);
 
   // Define column spans and titles
   const mergeGroups = [
@@ -4398,7 +4434,7 @@ header.forEach((col, colIndex) => {
   let currentCol = 1;
   for (const group of mergeGroups) {
     if (group.span > 0) {
-      worksheet.mergeCells(1, currentCol, 1, currentCol + group.span - 1);
+      worksheet.mergeCells(5, currentCol, 5, currentCol + group.span - 1);
       const cell = headerTopRow.getCell(currentCol);
       cell.value = group.title;
       cell.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -4419,7 +4455,7 @@ header.forEach((col, colIndex) => {
   }
 
   // HEADER ROW (second row now)
-  const headerRow = worksheet.getRow(2);
+  const headerRow = worksheet.getRow(6);
   headers.forEach((header, i) => {
     const cell = headerRow.getCell(i + 1);
     cell.value = header;
@@ -4460,7 +4496,7 @@ header.forEach((col, colIndex) => {
       ];
     }
 
-  let currentRow = 3;
+  let currentRow = 7;
 
   // Group-wise data rows
   for (const [company, rows] of Object.entries(grouped)) {

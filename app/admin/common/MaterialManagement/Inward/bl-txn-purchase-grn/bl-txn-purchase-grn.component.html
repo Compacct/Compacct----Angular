@@ -61,14 +61,20 @@
                                                 </option>
                                             </select>
                                     </div>
-                                    <div class="col-sm-2">
-                                        <div class="col-sm-3">
+                                    <div class="col-sm-1">
+                                        <!-- <div class="col-sm-3"> -->
                                             <button class="btn btn-primary" style="margin-top: 27px;" data-toggle="modal" (click)="getSerarch()" id="load" [disabled]="seachSpinner">
                                                 <p-progressSpinner *ngIf="seachSpinner" [style]="{width: '15px', height: '15px'}" strokeWidth="8"  animationDuration=".5s"></p-progressSpinner>
                                                 <span *ngIf="!seachSpinner" class="glyphicon glyphicon-search"></span>&nbsp;Search
                                             </button>
                                         </div>
+                                        <div class="col-sm-2">
+                                            <button class="btn btn-success custombutton1" style="margin-top: 27px;" data-toggle="modal" (click)="exportoexcelbrowse(ProductWiseDataList,'Material_Inward_Challan')" id="load" [disabled]="excelSpinner || !BackupSearchedlist.length">
+                                                <p-progressSpinner *ngIf="excelSpinner" [style]="{width: '15px', height: '15px'}" strokeWidth="8"  animationDuration=".5s"></p-progressSpinner>
+                                                <span *ngIf="!excelSpinner" class="glyphicon glyphicon-save"></span>&nbsp;Export to excel
+                                            </button>
                                     </div>
+                                    <!-- </div> -->
                                 </div>
                                 <div class="form-group" *ngIf='BackupSearchedlist.length' style="padding:15px">
 
